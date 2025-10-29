@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FWI Prediction Form</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      margin: 20px auto;
+    }
+
+    h2 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 24px;
+    }
+
+    form {
+      width: 100%;
+    }
+
+    label {
+      display: block;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      color: #555;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 15px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result-container {
+      display: none;
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      margin: 20px auto;
+      animation: fadeIn 0.5s;
+    }
+
+    .result-container.show {
+      display: block;
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .result-header h3 {
+      color: #333;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .result-value {
+      font-size: 48px;
+      font-weight: bold;
+      text-align: center;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+
+    .result-value.low-risk {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+
+    .result-value.high-risk {
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      color: white;
+    }
+
+    .result-details {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    .result-details p {
+      margin: 8px 0;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .result-details strong {
+      color: #333;
+    }
+
+    .new-prediction-btn {
+      margin-top: 20px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile Responsive Styles */
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .container, .result-container {
+        padding: 20px;
+        margin: 10px auto;
+      }
+
+      h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+
+      .result-header h3 {
+        font-size: 18px;
+      }
+
+      .result-value {
+        font-size: 36px;
+        padding: 15px;
+      }
+
+      label {
+        font-size: 13px;
+        margin-top: 12px;
+      }
+
+      input, select {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      button {
+        padding: 12px;
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .container, .result-container {
+        padding: 15px;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+
+      .result-value {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Forest Fire Weather Index (FWI) Prediction</h2>
+
+    <form id="fwiForm">
+    <label>Temperature (°C)</label>
+    <input type="number" step="0.1" id="temperature" name="Temperature" required>
+
+    <label>Relative Humidity (RH)</label>
+    <input type="number" step="0.1" id="rh" name="RH" required>
+
+    <label>Wind Speed (Ws)</label>
+    <input type="number" step="0.1" id="ws" name="Ws" required>
+
+    <label>Rain</label>
+    <input type="number" step="0.1" id="rain" name="Rain" required>
+
+    <label>FFMC</label>
+    <input type="number" step="0.1" id="ffmc" name="FFMC" required>
+
+    <label>DMC</label>
+    <input type="number" step="0.1" id="dmc" name="DMC" required>
+
+    <label>ISI</label>
+    <input type="number" step="0.1" id="isi" name="ISI" required>
+
+    <label>Classes</label>
+    <select id="classes" name="Classes" required>
+      <option value="0">0 - Low Fire Risk</option>
+      <option value="1">1 - High Fire Risk</option>
+    </select>
+
+    <label>Region</label>
+    <select id="region" name="Region" required>
+      <option value="0">0 - Region Bejaia</option>
+      <option value="1">1 - Region Sidi-Bel Abbes</option>
+    </select>
+
+    <button type="submit" id="predictBtn">Predict</button>
+  </form>
+  </div>
+
+  <div class="result-container" id="resultContainer">
+    <div class="result-header">
+      <h3>Prediction Result</h3>
+    </div>
+    <div class="result-value" id="resultValue">
+      <!-- Result will be displayed here -->
+    </div>
+    <div class="result-details" id="resultDetails">
+      <!-- Additional details will be displayed here -->
+    </div>
+    <button class="new-prediction-btn" id="newPredictionBtn">Make Another Prediction</button>
+  </div>
+
+  <script>
+    const form = document.getElementById("fwiForm");
+    const resultContainer = document.getElementById("resultContainer");
+    const resultValue = document.getElementById("resultValue");
+    const resultDetails = document.getElementById("resultDetails");
+    const predictBtn = document.getElementById("predictBtn");
+    const newPredictionBtn = document.getElementById("newPredictionBtn");
+
+    form.addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      // Disable button during prediction
+      predictBtn.disabled = true;
+      predictBtn.textContent = "Predicting...";
+
+      // Collect form data
+      const formData = {
+        Temperature: parseFloat(document.getElementById("temperature").value),
+        RH: parseFloat(document.getElementById("rh").value),
+        Ws: parseFloat(document.getElementById("ws").value),
+        Rain: parseFloat(document.getElementById("rain").value),
+        FFMC: parseFloat(document.getElementById("ffmc").value),
+        DMC: parseFloat(document.getElementById("dmc").value),
+        ISI: parseFloat(document.getElementById("isi").value),
+        Classes: parseInt(document.getElementById("classes").value),
+        Region: parseInt(document.getElementById("region").value)
+      };
+
+      try {
+        // Send data to backend (replace with your actual endpoint)
+        const response = await fetch('/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        // Display the result
+        displayResult(result, formData);
+
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error making prediction. Please try again.');
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = "Predict";
+      }
+    });
+
+    function displayResult(result, inputData) {
+      // Assuming the API returns { prediction: value, fwi: number }
+      // Adjust based on your actual API response
+      const fwiValue = result.prediction || result.fwi || result;
+      const isHighRisk = fwiValue > 50; // Adjust threshold as needed
+
+      // Update result value
+      resultValue.textContent = typeof fwiValue === 'number' ? fwiValue.toFixed(2) : fwiValue;
+      resultValue.className = isHighRisk ? 'result-value high-risk' : 'result-value low-risk';
+
+      // Update result details
+      const riskLevel = isHighRisk ? 'High Fire Risk' : 'Low Fire Risk';
+      const regionName = inputData.Region === 0 ? 'Bejaia' : 'Sidi-Bel Abbes';
+
+      resultDetails.innerHTML = `
+        <p><strong>Risk Level:</strong> ${riskLevel}</p>
+        <p><strong>Region:</strong> ${regionName}</p>
+        <p><strong>Temperature:</strong> ${inputData.Temperature}°C</p>
+        <p><strong>Relative Humidity:</strong> ${inputData.RH}%</p>
+        <p><strong>Wind Speed:</strong> ${inputData.Ws} km/h</p>
+        <p><strong>Rain:</strong> ${inputData.Rain} mm</p>
+      `;
+
+      // Show result container and scroll to it
+      resultContainer.classList.add('show');
+      resultContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    newPredictionBtn.addEventListener("click", function() {
+      // Hide result container
+      resultContainer.classList.remove('show');
+
+      // Scroll back to form
+      document.querySelector('.container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Optionally reset the form
+      // form.reset();
+    });
+  </script>
+
+</body>
+</html>
